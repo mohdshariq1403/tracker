@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌙 Study Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === RESET & BASE === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-highlight: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #0ea5e9;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-pink: #ec4899;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* === LOADING === */
+        #loading {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .spinner {
+            width: 50px; height: 50px;
+            border: 3px solid var(--bg-highlight);
+            border-top-color: var(--accent-purple);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* === HEADER === */
+        .header {
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            color: var(--accent-purple);
+            margin-bottom: 5px;
+        }
+        
+        /* === MONITOR HEADER === */
+        .monitor-header {
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            padding: 20px 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .monitor-header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .monitor-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .monitor-badge {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* === UPDATE INDICATOR === */
+        .update-indicator {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--accent-green);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            animation: slideInRight 0.3s;
+            display: none;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* === BIRTHDAY MESSAGE === */
+        .birthday-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9998;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .birthday-card {
+            background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            color: white;
+            box-shadow: 0 30px 80px rgba(245, 158, 11, 0.6);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        .birthday-card h2 {
+            font-size: 3.5rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .birthday-card p {
+            font-size: 1.5rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+        
+        .birthday-message {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 30px 0;
+            font-style: italic;
+            font-size: 1.4rem;
+            border: 3px dashed rgba(255, 255, 255, 0.4);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        /* === NOTIFICATION BUTTON === */
+        .notification-btn {
+            position: relative;
+            background: var(--bg-highlight);
+            border: none;
+            color: var(--text-primary);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1.3rem;
+        }
+        
+        .notification-btn:hover {
+            background: var(--accent-purple);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .monitor-header .notification-btn {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+        
+        .monitor-header .notification-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent-red);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            display: none;
+            box-shadow: 0 3px 8px rgba(239, 68, 68, 0.5);
+            animation: badgePulse 2s infinite;
+        }
+        
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* === LAYOUT === */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* === LEFT COLUMN (Timer + Reports) === */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        /* === RIGHT COLUMN (Stats + Calendar) === */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        /* === CARDS === */
+        .card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card h2 i {
+            color: var(--accent-purple);
+            font-size: 1.3rem;
+        }
+        
+        /* === TIMER CARD === */
+        .timer-card {
+            border-left: 6px solid var(--accent-purple);
+        }
+        
+        .timer-display {
+            font-size: 4rem;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            color: var(--accent-purple);
+            margin: 25px 0;
+            text-shadow: 0 3px 15px rgba(139, 92, 246, 0.4);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+        
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        /* === BUTTONS === */
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            font-size: 1.05rem;
+            min-height: 52px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+            color: white;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.6);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #475569, #334155);
+            color: white;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #4b5563, #374151);
+            transform: translateY(-3px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-green), #059669);
+            color: white;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-red), #dc2626);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--accent-orange), #d97706);
+            color: white;
+        }
+        
+        .btn-block {
+            width: 100%;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            min-height: 44px;
+        }
+        
+        /* === REPORT BUTTONS === */
+        .report-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        @media (max-width: 576px) {
+            .report-buttons { grid-template-columns: 1fr; }
+        }
+        
+        .report-btn {
+            padding: 16px;
+            font-size: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+        
+        .report-btn i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        /* === FORMS === */
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg-highlight);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.25);
+            background: rgba(139, 92, 246, 0.05);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+        
+        /* === STATS === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+        
+        .stat-item {
+            background: linear-gradient(135deg, var(--bg-highlight), #1e293b);
+            padding: 22px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            right: 0; bottom: 0;
+            background: linear-gradient(135deg, transparent, rgba(139, 92, 246, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .stat-item:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* === PROGRESS BAR === */
+        .progress-container {
+            margin-top: 30px;
+            padding: 22px;
+            background: var(--bg-highlight);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 7px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue));
+            border-radius: 7px;
+            transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.5), 
+                transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* === SESSIONS TABLE === */
+        .sessions-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .sessions-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.95rem;
+        }
+        
+        .sessions-table th {
+            background: var(--bg-highlight);
+            color: var(--text-secondary);
+            font-weight: 700;
+            padding: 18px;
+            text-align: left;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sessions-table td {
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .sessions-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .sessions-table tr:hover {
+            background: rgba(139, 92, 246, 0.05);
+        }
+        
+        /* === CALENDAR === */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            background: var(--bg-highlight);
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .calendar-day.empty {
+            background: transparent;
+            visibility: hidden;
+        }
+        
+        .calendar-day.has-study {
+            background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+            color: white;
+            font-weight: 700;
+        }
+        
+        .calendar-day.today {
+            border-color: var(--accent-orange);
+            background: var(--accent-orange);
+            color: white;
+        }
+        
+        .calendar-day:hover:not(.empty) {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* === WEEKLY CHART === */
+        .weekly-chart {
+            margin-top: 20px;
+        }
+        
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+        
+        .chart-day {
+            width: 50px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .chart-bar-container {
+            flex: 1;
+            height: 25px;
+            background: var(--bg-highlight);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .chart-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue);
+            border-radius: 12px;
+            transition: width 1s ease-out;
+            position: relative;
+        }
+        
+        .chart-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.3), 
+                transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        .chart-value {
+            width: 60px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        /* === MONITOR STATUS === */
+        .monitor-status {
+            background: linear-gradient(135deg, var(--bg-highlight), #1e293b);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 5px solid var(--accent-green);
+        }
+        
+        .monitor-status.inactive {
+            border-left-color: var(--accent-red);
+        }
+        
+        .monitor-status i {
+            font-size: 2rem;
+            color: var(--accent-green);
+        }
+        
+        .monitor-status.inactive i {
+            color: var(--accent-red);
+        }
+        
+        /* === MODALS === */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        .modal-content.large {
+            max-width: 800px;
+        }
+        
+        @keyframes modalAppear {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+        
+        /* === NOTIFICATION PANEL === */
+        .notification-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .notification-item {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .notification-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .notification-item.unread {
+            background: rgba(139, 92, 246, 0.15);
+            border-left: 4px solid var(--accent-purple);
+        }
+        
+        .notification-item.important {
+            background: rgba(239, 68, 68, 0.15);
+            border-left: 4px solid var(--accent-red);
+        }
+        
+        .notification-item.special {
+            background: rgba(245, 158, 11, 0.15);
+            border-left: 4px solid var(--accent-orange);
+        }
+        
+        .notification-icon {
+            color: var(--accent-purple);
+            font-size: 1.5rem;
+            width: 40px;
+            text-align: center;
+            padding-top: 5px;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .notification-message {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .notification-time {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        
+        .notification-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-purple);
+            border-radius: 50%;
+            margin-top: 15px;
+            animation: dotPulse 1.5s infinite;
+        }
+        
+        @keyframes dotPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .empty-notifications {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-notifications i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--bg-highlight);
+            opacity: 0.5;
+        }
+        
+        .notification-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        /* === REPORT STYLES === */
+        .report-summary {
+            margin-bottom: 30px;
+        }
+        
+        .report-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .report-stat {
+            background: var(--bg-highlight);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .report-stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .report-stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .report-stat-value.success {
+            background: linear-gradient(135deg, var(--accent-green), #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .report-stat-value.warning {
+            background: linear-gradient(135deg, var(--accent-orange), #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .report-stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        
+        .report-sessions {
+            margin-top: 30px;
+        }
+        
+        .report-sessions h4 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .special-message {
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 30px 0;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .special-message h4 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .special-message p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        /* === TOAST === */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            padding: 18px 24px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: toastSlideIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border-left: 6px solid var(--accent-purple);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 1001;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .toast.success { border-left-color: var(--accent-green); }
+        .toast.error { border-left-color: var(--accent-red); }
+        .toast.warning { border-left-color: var(--accent-orange); }
+        
+        @keyframes toastSlideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* === UTILITIES === */
+        .text-center { text-align: center; }
+        .text-muted { color: var(--text-secondary); }
+        .mt-10 { margin-top: 10px; }
+        .mt-15 { margin-top: 15px; }
+        .mt-20 { margin-top: 20px; }
+        .mt-25 { margin-top: 25px; }
+        .mb-10 { margin-bottom: 10px; }
+        .mb-15 { margin-bottom: 15px; }
+        .mb-20 { margin-bottom: 20px; }
+        .small { font-size: 0.9rem; }
+        .strong { font-weight: 700; }
+        
+        /* === EDIT SESSION MODAL === */
+        .edit-session-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .edit-option-btn {
+            flex: 1;
+            padding: 20px;
+            background: var(--bg-highlight);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .edit-option-btn:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--accent-purple);
+        }
+        
+        .edit-option-btn.active {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+        }
+        
+        .edit-option-btn i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <h2>Starting Study Tracker...</h2>
+    </div>
+
+    <!-- Update Indicator -->
+    <div class="update-indicator" id="updateIndicator">
+        <i class="fas fa-sync-alt fa-spin"></i>
+        <span>Syncing updates...</span>
+    </div>
+
+    <!-- Birthday Overlay (Only shows on July 17) -->
+    <div class="birthday-overlay" id="birthdayOverlay">
+        <div class="birthday-card">
+            <h2><i class="fas fa-birthday-cake"></i> Happy Birthday! <i class="fas fa-heart" style="color: #ec4899;"></i></h2>
+            <p>To the most amazing study monitor in the world!</p>
+            
+            <div class="birthday-message">
+                <p>"I wish you a really great upcoming year and thanks for helping me."</p>
+                <p style="font-size: 1.4rem; font-weight: bold; margin-top: 15px;">
+                    Can I buy a gift for you? 🎁
+                </p>
+            </div>
+            
+            <button class="btn btn-primary" id="closeBirthdayBtn" style="padding: 15px 40px; font-size: 1.2rem;">
+                <i class="fas fa-heart"></i> Thank You! Let's Continue
+            </button>
+        </div>
+    </div>
+
+    <!-- Monitor Header (Only shows for monitor) -->
+    <div class="monitor-header" id="monitorHeader">
+        <div class="monitor-header-info">
+            <h2><i class="fas fa-eye"></i> Monitor Dashboard</h2>
+            <span class="monitor-badge" id="monitorBadge">Live Tracking</span>
+            <span id="lastUpdateTime" class="small text-muted" style="margin-left: 15px; font-size: 0.8rem;">
+                <i class="fas fa-sync-alt"></i> Updated: Just now
+            </span>
+        </div>
+        <button class="notification-btn" id="monitorNotificationBtn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="monitorNotificationBadge"></span>
+        </button>
+    </div>
+
+    <!-- Invite Monitor Modal -->
+    <div class="modal" id="inviteMonitorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> Invite Monitor</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Monitor's Name</label>
+                    <input type="text" id="monitorName" placeholder="e.g., Study Buddy">
+                </div>
+                <div class="form-group">
+                    <label>Share this link with your monitor:</label>
+                    <div style="background: var(--bg-highlight); padding: 15px; border-radius: 12px; margin-top: 10px; word-break: break-all;">
+                        <span id="monitorLink" style="color: var(--accent-blue); font-weight: 600;">Loading...</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn btn-secondary" id="copyLinkBtn" style="flex: 1;">
+                        <i class="fas fa-copy"></i> Copy Link
+                    </button>
+                    <button class="btn btn-primary" id="sendEmailBtn" style="flex: 1;">
+                        <i class="fas fa-envelope"></i> Email Link
+                    </button>
+                </div>
+                <button class="btn btn-success btn-block mt-15" id="saveMonitorBtn">
+                    <i class="fas fa-check"></i> Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Session Modal -->
+    <div class="modal" id="editSessionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit Session</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="edit-session-options">
+                    <div class="edit-option-btn active" id="editTimerBtn">
+                        <i class="fas fa-stopwatch"></i>
+                        <div>Fix Timer</div>
+                        <small>Forgot to stop timer</small>
+                    </div>
+                    <div class="edit-option-btn" id="addManualBtn">
+                        <i class="fas fa-plus-circle"></i>
+                        <div>Add Session</div>
+                        <small>Add missed session</small>
+                    </div>
+                </div>
+                
+                <!-- Fix Timer Form -->
+                <div id="fixTimerForm">
+                    <div class="form-group">
+                        <label>Actual Duration (minutes)</label>
+                        <input type="number" id="correctDuration" min="1" max="600" placeholder="Enter actual study time">
+                        <small class="text-muted">Enter how long you actually studied</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes (optional)</label>
+                        <textarea id="correctNotes" placeholder="What did you actually study?"></textarea>
+                    </div>
+                    <button class="btn btn-warning btn-block" id="saveFixBtn">
+                        <i class="fas fa-save"></i> Save Corrected Time
+                    </button>
+                </div>
+                
+                <!-- Add Manual Form (hidden by default) -->
+                <div id="addManualForm" style="display: none;">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="manualDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" id="manualSubject" placeholder="e.g., Mathematics">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (minutes)</label>
+                        <input type="number" id="manualDuration" min="1" max="600" placeholder="45">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes (optional)</label>
+                        <textarea id="manualNotes" placeholder="What did you study?"></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="saveManualBtn">
+                        <i class="fas fa-plus"></i> Add Session
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-bell"></i> Notifications</h3>
+                <div class="notification-actions">
+                    <button class="btn btn-secondary btn-small" id="markAllReadBtn">Mark all read</button>
+                    <button class="btn btn-danger btn-small" id="clearNotificationsBtn">Clear all</button>
+                    <button class="close-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="notificationList" class="notification-list">
+                    <div class="empty-notifications">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>No notifications yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div class="modal" id="reportModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="reportTitle">Report</h3>
+                <div>
+                    <button class="btn btn-secondary" id="exportReportBtn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="close-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="report-info">
+                    <span id="reportDate" class="text-muted"></span>
+                </div>
+                <div id="reportContent" class="report-content">
+                    <!-- Report content goes here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container" id="app" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div>
+                    <h1><i class="fas fa-moon"></i> Study Tracker</h1>
+                    <p class="text-muted">padhle bhai please</p>
+                </div>
+                <button class="notification-btn" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Left Column: Timer + Reports -->
+            <div class="left-column">
+                <!-- Timer Card -->
+                <div class="card timer-card">
+                    <h2><i class="fas fa-hourglass-half"></i> Study Timer</h2>
+                    <div class="timer-display" id="timerDisplay">00:00:00</div>
+                    <div class="timer-controls">
+                        <button class="btn btn-primary" id="startBtn">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button class="btn btn-danger" id="stopBtn" disabled>
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                        <button class="btn btn-warning" id="editBtn">
+                            <i class="fas fa-edit"></i> Edit Session
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject (type anything)</label>
+                        <input type="text" id="subjectInput" placeholder="e.g., Calculus, Physics, English...">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes (optional)</label>
+                        <textarea id="sessionNotes" placeholder="What are you studying?"></textarea>
+                    </div>
+                </div>
+
+                <!-- Reports Card -->
+                <div class="card">
+                    <h2><i class="fas fa-chart-pie"></i> Study Reports</h2>
+                    <p class="text-muted mb-20">Generate detailed study reports for monitor</p>
+                    
+                    <div class="report-buttons">
+                        <button class="btn btn-secondary report-btn" id="dailyReportBtn">
+                            <i class="fas fa-calendar-day"></i> Daily Report
+                        </button>
+                        <button class="btn btn-secondary report-btn" id="weeklyReportBtn">
+                            <i class="fas fa-calendar-week"></i> Weekly Report
+                        </button>
+                        <button class="btn btn-secondary report-btn" id="monthlyReportBtn">
+                            <i class="fas fa-calendar-alt"></i> Monthly Report
+                        </button>
+                        <button class="btn btn-secondary report-btn" id="yearlyReportBtn">
+                            <i class="fas fa-calendar"></i> Yearly Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Today's Sessions -->
+                <div class="card">
+                    <h2><i class="fas fa-history"></i> Today's Sessions</h2>
+                    <div class="sessions-table-container">
+                        <table class="sessions-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Subject</th>
+                                    <th>Duration</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionsTable">
+                                <tr><td colspan="4" class="text-center text-muted" style="padding: 40px;">No sessions today</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats + Calendar -->
+            <div class="right-column">
+                <!-- Monitor Status -->
+                <div class="card">
+                    <h2><i class="fas fa-user-check"></i> Study Monitor</h2>
+                    <div id="monitorStatus" class="monitor-status inactive">
+                        <i class="fas fa-user-clock"></i>
+                        <div>
+                            <strong>No monitor connected</strong><br>
+                            <span class="small text-muted">Invite someone to monitor your progress</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="inviteMonitorBtn">
+                        <i class="fas fa-user-plus"></i> Invite Monitor
+                    </button>
+                    <div class="mt-15 text-muted small" style="padding: 15px; background: rgba(139, 92, 246, 0.1); border-radius: 10px;">
+                        <i class="fas fa-info-circle"></i> Monitor view auto-updates every 30 seconds
+                    </div>
+                </div>
+
+                <!-- Today's Stats -->
+                <div class="card">
+                    <h2><i class="fas fa-chart-line"></i> Today's Progress</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="studyTime">0m</div>
+                            <div class="stat-label">Study Time</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="sessionsCount">0</div>
+                            <div class="stat-label">Sessions</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="goalProgress">0%</div>
+                            <div class="stat-label">Goal Progress</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="streak">0</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <span>Daily Goal: <span id="goalMinutes" class="strong">120</span> minutes</span>
+                            <button class="btn btn-secondary btn-small" id="editGoalBtn">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div class="card">
+                    <h2><i class="fas fa-calendar-alt"></i> Study Calendar</h2>
+                    <div class="calendar-header">
+                        <button class="btn btn-secondary btn-small" id="prevMonthBtn">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 id="currentMonth" style="margin: 0;">December 2024</h3>
+                        <button class="btn btn-secondary btn-small" id="nextMonthBtn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be generated here -->
+                    </div>
+                    <div class="mt-20 text-center">
+                        <span class="small text-muted">
+                            <i class="fas fa-square" style="color: var(--accent-purple);"></i> Days with study
+                            &nbsp;&nbsp;
+                            <i class="fas fa-square" style="color: var(--accent-orange);"></i> Today
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Weekly Summary -->
+                <div class="card">
+                    <h2><i class="fas fa-chart-bar"></i> This Week</h2>
+                    <div class="weekly-chart" id="weeklyChart">
+                        <div class="text-center text-muted" style="padding: 40px;">Loading weekly data...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== MONITOR SYSTEM WITH FIXES ==========
+        class StudyMonitor {
+            constructor(db, isMonitorView = false) {
+                this.db = db;
+                this.isMonitorView = isMonitorView;
+                this.NOTIFICATION_KEY = isMonitorView ? 'monitor_notifications' : 'student_notifications';
+                this.MONITOR_NOTIFICATION_KEY = 'monitor_shared_notifications';
+                this.birthdayChecked = false;
+                this.lastMonthlyReportSent = localStorage.getItem('lastMonthlyReportSent');
+                this.lastWeeklyReportSent = localStorage.getItem('lastWeeklyReportSent');
+                this.lastDailyNotificationSent = localStorage.getItem('lastDailyNotificationSent');
+                this.refreshInterval = null;
+            }
+
+            // Initialize monitoring system
+            init() {
+                this.checkBirthday();
+                this.setupNotifications();
+                this.loadNotifications();
+                
+                if (this.isMonitorView) {
+                    this.setupRealTimeUpdates();
+                }
+            }
+
+            // ========== REAL-TIME UPDATES FOR MONITOR ==========
+            setupRealTimeUpdates() {
+                // Auto-refresh every 30 seconds for monitor
+                this.refreshInterval = setInterval(() => {
+                    this.refreshMonitorView();
+                }, 30000); // 30 seconds
+                
+                // Also refresh when window gets focus
+                window.addEventListener('focus', () => {
+                    this.refreshMonitorView();
+                });
+                
+                // Add manual refresh on notification button click
+                document.getElementById('monitorNotificationBtn')?.addEventListener('click', () => {
+                    this.refreshMonitorView();
+                });
+            }
+            
+            refreshMonitorView() {
+                // Show updating indicator
+                this.showUpdateIndicator();
+                
+                // Refresh all data
+                if (window.studyTracker) {
+                    window.studyTracker.loadData();
+                    window.studyTracker.calendar.render();
+                    window.studyTracker.weeklyChart.render();
+                }
+                
+                // Refresh notifications
+                this.loadNotifications();
+                
+                // Update timestamp
+                this.updateLastUpdateTime();
+            }
+            
+            showUpdateIndicator() {
+                const indicator = document.getElementById('updateIndicator');
+                if (indicator) {
+                    indicator.style.display = 'flex';
+                    setTimeout(() => {
+                        indicator.style.display = 'none';
+                    }, 2000);
+                }
+            }
+            
+            updateLastUpdateTime() {
+                const timeElement = document.getElementById('lastUpdateTime');
+                if (timeElement) {
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                    timeElement.innerHTML = `<i class="fas fa-sync-alt"></i> Updated: ${timeString}`;
+                    
+                    // Flash animation
+                    timeElement.style.color = 'var(--accent-green)';
+                    setTimeout(() => {
+                        timeElement.style.color = 'var(--text-secondary)';
+                    }, 1000);
+                }
+            }
+
+            // ========== NOTIFICATION SYSTEM WITH FIXES ==========
+            setupNotifications() {
+                // Check for notification permission
+                if ('Notification' in window && !this.isMonitorView) {
+                    Notification.requestPermission().then(permission => {
+                        console.log('Notification permission:', permission);
+                    });
+                }
+
+                // Schedule notifications
+                if (!this.isMonitorView) {
+                    this.scheduleMidnightCheck();
+                    this.scheduleWeeklyReport();
+                    this.scheduleMonthlyReport();
+                }
+            }
+
+            scheduleMidnightCheck() {
+                const now = new Date();
+                const midnight = new Date(now);
+                midnight.setHours(24, 0, 0, 0);
+                
+                const timeUntilMidnight = midnight - now;
+                
+                setTimeout(() => {
+                    this.sendDailyNotification();
+                    // Schedule again for next day
+                    this.scheduleMidnightCheck();
+                }, timeUntilMidnight);
+            }
+
+            scheduleWeeklyReport() {
+                const now = new Date();
+                const nextMonday = new Date(now);
+                const daysUntilMonday = (8 - now.getDay()) % 7 || 7;
+                nextMonday.setDate(now.getDate() + daysUntilMonday);
+                nextMonday.setHours(12, 0, 0, 0); // Monday at 12 PM
+                
+                const timeUntilMonday = nextMonday - now;
+                
+                setTimeout(() => {
+                    this.sendWeeklyReport();
+                    // Schedule again for next week
+                    this.scheduleWeeklyReport();
+                }, timeUntilMonday);
+            }
+
+            scheduleMonthlyReport() {
+                const now = new Date();
+                const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1, 12, 0, 0);
+                
+                const timeUntilNextMonth = nextMonth - now;
+                
+                setTimeout(() => {
+                    this.sendMonthlyReport();
+                    // Schedule again for next month
+                    this.scheduleMonthlyReport();
+                }, timeUntilNextMonth);
+            }
+
+            // ========== NOTIFICATION FUNCTIONS WITH FIXES ==========
+            sendDailyNotification() {
+                // Check if already sent today
+                const today = new Date().toDateString();
+                if (this.lastDailyNotificationSent === today) {
+                    return; // Already sent today
+                }
+                
+                const data = this.db.load();
+                const todaySessions = this.db.getTodaySessions();
+                const totalMinutes = todaySessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+                const goal = data.settings.dailyGoal;
+                const goalMet = totalMinutes >= goal;
+                
+                // Student notification
+                const studentNotification = {
+                    id: 'daily_' + Date.now(),
+                    type: 'daily',
+                    title: goalMet ? '🎯 Goal Completed!' : '⏰ Goal Not Met',
+                    message: goalMet 
+                        ? `You completed your study goal today! (${totalMinutes}/${goal} min)`
+                        : `You didn't meet your study goal today. (${totalMinutes}/${goal} min)`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: !goalMet
+                };
+
+                this.saveNotification(studentNotification);
+                
+                // Monitor notification
+                const monitorNotification = {
+                    id: 'mon_daily_' + Date.now(),
+                    type: 'daily',
+                    title: goalMet ? '🎯 Student Goal Met!' : '⚠️ Student Goal Not Met',
+                    message: goalMet 
+                        ? `Shariq completed study goal today! (${totalMinutes}/${goal} min)`
+                        : `Shariq didn't meet study goal today. (${totalMinutes}/${goal} min)`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: !goalMet
+                };
+
+                this.saveMonitorNotification(monitorNotification);
+                
+                // Mark as sent today
+                this.lastDailyNotificationSent = today;
+                localStorage.setItem('lastDailyNotificationSent', today);
+                
+                // Browser notification
+                if ('Notification' in window && Notification.permission === 'granted' && !this.isMonitorView) {
+                    new Notification(studentNotification.title, {
+                        body: studentNotification.message,
+                        icon: '/favicon.ico',
+                        tag: 'daily-study'
+                    });
+                }
+                
+                // Update notification badge
+                this.updateBadge();
+            }
+
+            sendWeeklyReport() {
+                // Check if already sent this week
+                const now = new Date();
+                const weekNumber = this.getWeekNumber(now);
+                if (this.lastWeeklyReportSent === weekNumber.toString()) {
+                    return; // Already sent this week
+                }
+                
+                const sessions = this.db.getWeeklySessions();
+                const totalMinutes = sessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+                const avgDaily = totalMinutes / 7;
+                
+                // Student notification
+                const studentNotification = {
+                    id: 'weekly_' + Date.now(),
+                    type: 'weekly',
+                    title: '📊 Weekly Report Ready',
+                    message: `Your weekly report is ready! Studied ${totalMinutes} min (${Math.round(avgDaily)} min/day).`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: true
+                };
+
+                this.saveNotification(studentNotification);
+                
+                // Monitor notification
+                const monitorNotification = {
+                    id: 'mon_weekly_' + Date.now(),
+                    type: 'weekly',
+                    title: '📊 Weekly Report Ready',
+                    message: `Shariq's weekly report is ready! Studied ${totalMinutes} min (${Math.round(avgDaily)} min/day average).`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: true
+                };
+
+                this.saveMonitorNotification(monitorNotification);
+                
+                // Mark as sent this week
+                this.lastWeeklyReportSent = weekNumber;
+                localStorage.setItem('lastWeeklyReportSent', weekNumber);
+                
+                this.updateBadge();
+            }
+
+            sendMonthlyReport() {
+                // Check if already sent this month
+                const now = new Date();
+                const monthYear = `${now.getFullYear()}-${now.getMonth()}`;
+                if (this.lastMonthlyReportSent === monthYear) {
+                    return; // Already sent this month
+                }
+                
+                const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+                const monthSessions = this.db.load().sessions.filter(s => 
+                    new Date(s.date) >= monthStart
+                );
+                const totalMinutes = monthSessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+                
+                // Student notification
+                const studentNotification = {
+                    id: 'monthly_' + Date.now(),
+                    type: 'monthly',
+                    title: '📈 Monthly Report Ready',
+                    message: `Your monthly report is available! Total: ${totalMinutes} min.`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: true
+                };
+
+                this.saveNotification(studentNotification);
+                
+                // Monitor notification
+                const monitorNotification = {
+                    id: 'mon_monthly_' + Date.now(),
+                    type: 'monthly',
+                    title: '📈 Monthly Report Ready',
+                    message: `Shariq's monthly report is available! Total: ${totalMinutes} min.`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: true
+                };
+
+                this.saveMonitorNotification(monitorNotification);
+                
+                // Mark as sent this month
+                this.lastMonthlyReportSent = monthYear;
+                localStorage.setItem('lastMonthlyReportSent', monthYear);
+                
+                this.updateBadge();
+            }
+            
+            getWeekNumber(date) {
+                const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
+                const pastDaysOfYear = (date - firstDayOfYear) / 86400000;
+                return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+            }
+
+            // Send notification to monitor when student studies
+            sendStudySessionNotification(session) {
+                if (this.isMonitorView) return;
+                
+                const monitorNotification = {
+                    id: 'mon_study_' + Date.now(),
+                    type: 'study',
+                    title: '📚 Study Session Completed',
+                    message: `Shariq just studied ${session.duration} minutes of ${session.subject}`,
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: true
+                };
+
+                this.saveMonitorNotification(monitorNotification);
+                
+                // If monitor is viewing live, show toast
+                if (window.isMonitorViewActive) {
+                    this.showToast(`📚 Shariq studied ${session.duration} min of ${session.subject}`, 'success');
+                }
+            }
+
+            // ========== BIRTHDAY FEATURE ==========
+            checkBirthday() {
+                if (this.birthdayChecked || this.isMonitorView) return;
+                
+                const today = new Date();
+                const birthday = new Date(today.getFullYear(), 6, 17); // July 17 (month 6)
+                
+                if (today.getMonth() === birthday.getMonth() && 
+                    today.getDate() === birthday.getDate()) {
+                    
+                    this.showBirthdayMessage();
+                    this.sendBirthdayNotification();
+                    this.birthdayChecked = true;
+                }
+            }
+
+            showBirthdayMessage() {
+                document.getElementById('birthdayOverlay').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            sendBirthdayNotification() {
+                const monitorNotification = {
+                    id: 'mon_birthday_' + Date.now(),
+                    type: 'special',
+                    title: '🎂 Happy Birthday to YOU!',
+                    message: 'Your student Shariq has a special birthday message for you!',
+                    time: new Date().toISOString(),
+                    read: false,
+                    important: true,
+                    special: true
+                };
+
+                this.saveMonitorNotification(monitorNotification);
+                this.updateBadge();
+            }
+
+            // ========== REPORT SYSTEM ==========
+            generateReport(period = 'daily') {
+                const data = this.db.load();
+                const now = new Date();
+                
+                let sessions = [];
+                let startDate = new Date();
+                let title = '';
+                
+                switch(period) {
+                    case 'daily':
+                        title = 'Daily Study Report';
+                        sessions = this.db.getTodaySessions();
+                        startDate.setHours(0, 0, 0, 0);
+                        break;
+                    case 'weekly':
+                        title = 'Weekly Study Report';
+                        sessions = this.db.getWeeklySessions();
+                        startDate.setDate(startDate.getDate() - 7);
+                        break;
+                    case 'monthly':
+                        title = 'Monthly Study Report';
+                        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                        sessions = data.sessions.filter(s => new Date(s.date) >= startDate);
+                        break;
+                    case 'yearly':
+                        title = 'Yearly Study Report';
+                        startDate = new Date(now.getFullYear(), 0, 1);
+                        sessions = data.sessions.filter(s => new Date(s.date) >= startDate);
+                        break;
+                }
+                
+                // Calculate stats
+                const totalMinutes = sessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+                const sessionCount = sessions.length;
+                const avgSession = sessionCount > 0 ? totalMinutes / sessionCount : 0;
+                
+                // For weekly/monthly: calculate consistency
+                let consistency = 'Good';
+                let trend = 'Steady';
+                let consistencyScore = 0;
+                
+                if (period === 'weekly' || period === 'monthly') {
+                    // Calculate consistency (days with study vs total days)
+                    const studyDays = [...new Set(sessions.map(s => 
+                        new Date(s.date).toDateString()
+                    ))];
+                    
+                    const totalDays = period === 'weekly' ? 7 : 30;
+                    consistencyScore = (studyDays.length / totalDays) * 100;
+                    
+                    if (consistencyScore >= 80) consistency = 'Excellent';
+                    else if (consistencyScore >= 60) consistency = 'Good';
+                    else if (consistencyScore >= 40) consistency = 'Fair';
+                    else consistency = 'Needs Improvement';
+                    
+                    // Calculate trend (compare with previous period)
+                    const previousPeriod = this.getPreviousPeriodData(period);
+                    trend = totalMinutes > previousPeriod ? 'Improving' : 
+                           totalMinutes < previousPeriod ? 'Declining' : 'Steady';
+                }
+                
+                return {
+                    period,
+                    title,
+                    date: now.toISOString(),
+                    totalMinutes,
+                    sessionCount,
+                    avgSession: Math.round(avgSession),
+                    goal: data.settings.dailyGoal,
+                    goalMet: period === 'daily' ? totalMinutes >= data.settings.dailyGoal : null,
+                    consistency,
+                    consistencyScore,
+                    trend,
+                    sessions: sessions.slice(0, 50)
+                };
+            }
+
+            getPreviousPeriodData(period) {
+                const data = this.db.load();
+                const now = new Date();
+                let startDate, endDate;
+                
+                switch(period) {
+                    case 'weekly':
+                        startDate = new Date(now);
+                        startDate.setDate(startDate.getDate() - 14);
+                        endDate = new Date(now);
+                        endDate.setDate(endDate.getDate() - 7);
+                        break;
+                    case 'monthly':
+                        startDate = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+                        endDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                const previousSessions = data.sessions.filter(s => {
+                    const date = new Date(s.date);
+                    return date >= startDate && date < endDate;
+                });
+                
+                return previousSessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+            }
+
+            // ========== NOTIFICATION STORAGE ==========
+            saveNotification(notification) {
+                const notifications = this.getNotifications();
+                notifications.unshift(notification);
+                localStorage.setItem(this.NOTIFICATION_KEY, JSON.stringify(notifications));
+            }
+
+            saveMonitorNotification(notification) {
+                const notifications = this.getMonitorNotifications();
+                notifications.unshift(notification);
+                localStorage.setItem(this.MONITOR_NOTIFICATION_KEY, JSON.stringify(notifications));
+            }
+
+            getNotifications() {
+                return JSON.parse(localStorage.getItem(this.NOTIFICATION_KEY) || '[]');
+            }
+
+            getMonitorNotifications() {
+                return JSON.parse(localStorage.getItem(this.MONITOR_NOTIFICATION_KEY) || '[]');
+            }
+
+            markAsRead(id) {
+                const key = this.isMonitorView ? this.MONITOR_NOTIFICATION_KEY : this.NOTIFICATION_KEY;
+                const notifications = JSON.parse(localStorage.getItem(key) || '[]');
+                const notification = notifications.find(n => n.id === id);
+                if (notification) {
+                    notification.read = true;
+                    localStorage.setItem(key, JSON.stringify(notifications));
+                    this.updateBadge();
+                }
+            }
+
+            markAllAsRead() {
+                const key = this.isMonitorView ? this.MONITOR_NOTIFICATION_KEY : this.NOTIFICATION_KEY;
+                const notifications = JSON.parse(localStorage.getItem(key) || '[]');
+                notifications.forEach(n => n.read = true);
+                localStorage.setItem(key, JSON.stringify(notifications));
+                this.updateBadge();
+            }
+
+            clearNotifications() {
+                const key = this.isMonitorView ? this.MONITOR_NOTIFICATION_KEY : this.NOTIFICATION_KEY;
+                localStorage.removeItem(key);
+                this.updateBadge();
+            }
+
+            getUnreadCount() {
+                const key = this.isMonitorView ? this.MONITOR_NOTIFICATION_KEY : this.NOTIFICATION_KEY;
+                const notifications = JSON.parse(localStorage.getItem(key) || '[]');
+                return notifications.filter(n => !n.read).length;
+            }
+
+            // ========== BADGE SYSTEM ==========
+            updateBadge() {
+                const unreadCount = this.getUnreadCount();
+                const badgeId = this.isMonitorView ? 'monitorNotificationBadge' : 'notificationBadge';
+                const badgeElement = document.getElementById(badgeId);
+                
+                if (badgeElement) {
+                    if (unreadCount > 0) {
+                        badgeElement.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                        badgeElement.style.display = 'flex';
+                    } else {
+                        badgeElement.style.display = 'none';
+                    }
+                }
+                
+                // Update title badge
+                if (!this.isMonitorView) {
+                    document.title = unreadCount > 0 
+                        ? `(${unreadCount}) Study Tracker` 
+                        : 'Study Tracker';
+                }
+            }
+
+            // ========== LOAD NOTIFICATIONS UI ==========
+            loadNotifications() {
+                const notifications = this.isMonitorView ? this.getMonitorNotifications() : this.getNotifications();
+                const notificationList = document.getElementById('notificationList');
+                
+                if (notificationList) {
+                    if (notifications.length === 0) {
+                        notificationList.innerHTML = `
+                            <div class="empty-notifications">
+                                <i class="fas fa-bell-slash"></i>
+                                <p>No notifications yet</p>
+                            </div>
+                        `;
+                    } else {
+                        notificationList.innerHTML = notifications.map(notification => `
+                            <div class="notification-item ${notification.read ? '' : 'unread'} ${notification.important ? 'important' : ''} ${notification.special ? 'special' : ''}" 
+                                 data-id="${notification.id}" onclick="studyTracker.monitor.markAsRead('${notification.id}'); studyTracker.monitor.loadNotifications()">
+                                <div class="notification-icon">
+                                    <i class="fas fa-${this.getNotificationIcon(notification.type)}"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">${notification.title}</div>
+                                    <div class="notification-message">${notification.message}</div>
+                                    <div class="notification-time">${this.formatTime(notification.time)}</div>
+                                </div>
+                                ${!notification.read ? '<div class="notification-dot"></div>' : ''}
+                            </div>
+                        `).join('');
+                    }
+                }
+                
+                this.updateBadge();
+            }
+
+            getNotificationIcon(type) {
+                const icons = {
+                    'daily': 'calendar-day',
+                    'weekly': 'chart-line',
+                    'monthly': 'chart-bar',
+                    'study': 'book',
+                    'special': 'birthday-cake',
+                    'default': 'bell'
+                };
+                return icons[type] || icons.default;
+            }
+
+            formatTime(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                const diffDays = Math.floor(diffMs / 86400000);
+                
+                if (diffMins < 1) return 'Just now';
+                if (diffMins < 60) return `${diffMins} min ago`;
+                if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+                if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+                return date.toLocaleDateString();
+            }
+
+            // ========== REPORT VIEWER ==========
+            showReport(period = 'daily') {
+                const report = this.generateReport(period);
+                const modal = document.getElementById('reportModal');
+                
+                // Populate report content
+                document.getElementById('reportTitle').textContent = report.title;
+                document.getElementById('reportDate').textContent = 
+                    `Generated: ${new Date(report.date).toLocaleString()}`;
+                
+                const content = document.getElementById('reportContent');
+                content.innerHTML = this.formatReportHTML(report);
+                
+                modal.style.display = 'flex';
+            }
+
+            formatReportHTML(report) {
+                let html = `
+                    <div class="report-summary">
+                        <div class="report-stats-grid">
+                            <div class="report-stat">
+                                <div class="report-stat-value">${report.totalMinutes}</div>
+                                <div class="report-stat-label">Total Minutes</div>
+                            </div>
+                            <div class="report-stat">
+                                <div class="report-stat-value">${report.sessionCount}</div>
+                                <div class="report-stat-label">Sessions</div>
+                            </div>
+                            <div class="report-stat">
+                                <div class="report-stat-value">${report.avgSession}</div>
+                                <div class="report-stat-label">Avg per Session</div>
+                            </div>
+                `;
+                
+                if (report.period === 'daily') {
+                    html += `
+                            <div class="report-stat">
+                                <div class="report-stat-value ${report.goalMet ? 'success' : 'warning'}">
+                                    ${report.goalMet ? '✓' : '✗'}
+                                </div>
+                                <div class="report-stat-label">Goal: ${report.goal} min</div>
+                            </div>
+                    `;
+                } else {
+                    html += `
+                            <div class="report-stat">
+                                <div class="report-stat-value">${report.consistency}</div>
+                                <div class="report-stat-label">Consistency</div>
+                            </div>
+                            <div class="report-stat">
+                                <div class="report-stat-value">${report.trend}</div>
+                                <div class="report-stat-label">Trend</div>
+                            </div>
+                    `;
+                }
+                
+                html += `</div>`;
+                
+                if (report.period !== 'daily') {
+                    html += `
+                        <div style="margin: 20px 0; padding: 15px; background: var(--bg-highlight); border-radius: 12px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div style="font-weight: 600; color: var(--text-secondary);">Consistency Score:</div>
+                                <div style="flex: 1; height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden;">
+                                    <div style="width: ${report.consistencyScore}%; height: 100%; background: linear-gradient(90deg, var(--accent-green), var(--accent-blue)); border-radius: 6px;"></div>
+                                </div>
+                                <div style="font-weight: 700; color: var(--accent-green);">${Math.round(report.consistencyScore)}%</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+                
+                // Add sessions table if there are sessions
+                if (report.sessions.length > 0) {
+                    html += `
+                        <div class="report-sessions">
+                            <h4><i class="fas fa-list"></i> Sessions</h4>
+                            <div style="overflow-x: auto;">
+                                <table class="sessions-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Subject</th>
+                                            <th>Duration</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${report.sessions.map(session => `
+                                            <tr>
+                                                <td>${new Date(session.date).toLocaleDateString()}</td>
+                                                <td>${session.subject}</td>
+                                                <td>${session.duration} min</td>
+                                                <td>${session.notes || '-'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                            <p>No sessions found for this period</p>
+                        </div>
+                    `;
+                }
+                
+                return html;
+            }
+
+            exportReport() {
+                const reportTitle = document.getElementById('reportTitle').textContent;
+                const reportContent = document.getElementById('reportContent').innerText;
+                
+                const blob = new Blob([`${reportTitle}\n\n${reportContent}`], {type: 'text/plain'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${reportTitle.toLowerCase().replace(/ /g, '-')}-${new Date().toISOString().split('T')[0]}.txt`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                this.showToast('Report exported!', 'success');
+            }
+
+            // ========== SHOW TOAST ==========
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    ${message}
+                `;
+                
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+            
+            // ========== EMAIL FEATURE ==========
+            sendMonitorEmail() {
+                const name = document.getElementById('monitorName').value.trim() || 'Study Monitor';
+                const link = document.getElementById('monitorLink').textContent;
+                
+                const subject = encodeURIComponent(`📚 Study Tracker Monitor Access - ${name}`);
+                const body = encodeURIComponent(`Hello ${name},
+
+You've been invited to monitor Shariq's study progress!
+
+📱 **ONE-CLICK ACCESS:**
+${link}
+
+📝 **Instructions:**
+1. Open this link on your phone/computer
+2. Bookmark it or add to home screen
+3. You'll see real-time updates (auto-refreshes every 30 seconds)
+4. Get daily/weekly/monthly reports
+
+Best regards,
+Shariq's Study Tracker
+
+---
+*This link gives you monitor access to track study progress.*`);
+                
+                const mailtoLink = `mailto:?subject=${subject}&body=${body}`;
+                window.open(mailtoLink, '_blank');
+                
+                this.showToast('Email opened with link! Just hit send.', 'success');
+            }
+        }
+
+        // ========== DATABASE ==========
+        class StudyDatabase {
+            constructor() {
+                this.storageKey = 'studyTrackerData';
+                this.init();
+            }
+            
+            init() {
+                if (!localStorage.getItem(this.storageKey)) {
+                    const defaultData = {
+                        sessions: [],
+                        settings: {
+                            dailyGoal: 120,
+                            monitor: null,
+                            monitorCode: null
+                        },
+                        stats: { streak: 0, totalTime: 0 }
+                    };
+                    this.save(defaultData);
+                }
+            }
+            
+            save(data) {
+                localStorage.setItem(this.storageKey, JSON.stringify(data));
+            }
+            
+            load() {
+                return JSON.parse(localStorage.getItem(this.storageKey));
+            }
+            
+            // Sessions
+            addSession(session) {
+                const data = this.load();
+                session.id = Date.now();
+                session.date = session.date || new Date().toISOString();
+                data.sessions.push(session);
+                
+                // Update stats
+                data.stats.totalTime += session.duration || 0;
+                
+                // Update streak
+                const today = new Date().toDateString();
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const hasYesterday = data.sessions.some(s => 
+                    new Date(s.date).toDateString() === yesterday.toDateString()
+                );
+                if (hasYesterday) data.stats.streak++;
+                else data.stats.streak = 1;
+                
+                this.save(data);
+                return session.id;
+            }
+            
+            getTodaySessions() {
+                const data = this.load();
+                const today = new Date().toDateString();
+                return data.sessions.filter(s => 
+                    new Date(s.date).toDateString() === today
+                ).sort((a, b) => new Date(b.date) - new Date(a.date));
+            }
+            
+            getSessionsByDate(dateStr) {
+                const data = this.load();
+                return data.sessions.filter(s => 
+                    new Date(s.date).toDateString() === new Date(dateStr).toDateString()
+                );
+            }
+            
+            getWeeklySessions() {
+                const data = this.load();
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                return data.sessions.filter(s => new Date(s.date) >= weekAgo);
+            }
+            
+            // Monitor
+            setMonitor(monitorName) {
+                const data = this.load();
+                const code = 'MON' + Date.now().toString().slice(-6);
+                data.settings.monitor = {
+                    name: monitorName,
+                    code: code,
+                    joined: new Date().toISOString()
+                };
+                this.save(data);
+                return code;
+            }
+            
+            // Goals
+            updateGoal(minutes) {
+                const data = this.load();
+                data.settings.dailyGoal = minutes;
+                this.save(data);
+            }
+        }
+
+        // ========== CALENDAR ==========
+        class StudyCalendar {
+            constructor(db) {
+                this.db = db;
+                this.currentDate = new Date();
+            }
+            
+            render() {
+                const calendarGrid = document.getElementById('calendarGrid');
+                if (!calendarGrid) return;
+                
+                // Clear calendar
+                calendarGrid.innerHTML = '';
+                
+                // Add day headers
+                const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+                days.forEach(day => {
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'calendar-day text-center text-muted';
+                    dayEl.textContent = day;
+                    calendarGrid.appendChild(dayEl);
+                });
+                
+                // Get first day of month
+                const firstDay = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), 1);
+                const lastDay = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0);
+                
+                // Add empty cells for days before first day
+                for (let i = 0; i < firstDay.getDay(); i++) {
+                    const empty = document.createElement('div');
+                    empty.className = 'calendar-day empty';
+                    calendarGrid.appendChild(empty);
+                }
+                
+                // Add days
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                for (let day = 1; day <= lastDay.getDate(); day++) {
+                    const dayDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), day);
+                    const dateStr = dayDate.toDateString();
+                    const sessions = this.db.getSessionsByDate(dateStr);
+                    const hasStudy = sessions.length > 0;
+                    const isToday = dayDate.getTime() === today.getTime();
+                    
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'calendar-day text-center';
+                    if (hasStudy) dayEl.classList.add('has-study');
+                    if (isToday) dayEl.classList.add('today');
+                    
+                    dayEl.textContent = day;
+                    calendarGrid.appendChild(dayEl);
+                }
+                
+                // Update month display
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                                  'July', 'August', 'September', 'October', 'November', 'December'];
+                document.getElementById('currentMonth').textContent = 
+                    `${monthNames[this.currentDate.getMonth()]} ${this.currentDate.getFullYear()}`;
+            }
+            
+            prevMonth() {
+                this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+                this.render();
+            }
+            
+            nextMonth() {
+                this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+                this.render();
+            }
+        }
+
+        // ========== WEEKLY CHART ==========
+        class WeeklyChart {
+            constructor(db) {
+                this.db = db;
+            }
+            
+            render() {
+                const container = document.getElementById('weeklyChart');
+                if (!container) return;
+                
+                const sessions = this.db.getWeeklySessions();
+                
+                // Group by day
+                const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const dayData = {};
+                days.forEach(day => dayData[day] = 0);
+                
+                sessions.forEach(session => {
+                    const date = new Date(session.date);
+                    const dayName = days[date.getDay()];
+                    dayData[dayName] += session.duration || 0;
+                });
+                
+                // Find max for scaling
+                const maxMinutes = Math.max(...Object.values(dayData), 60);
+                
+                // Create chart
+                let html = '<div class="weekly-chart">';
+                
+                days.forEach(day => {
+                    const minutes = dayData[day];
+                    const percentage = maxMinutes > 0 ? (minutes / maxMinutes * 100) : 0;
+                    const today = new Date();
+                    const isToday = day === days[today.getDay()];
+                    
+                    html += `
+                        <div class="chart-bar">
+                            <div class="chart-day" style="color: ${isToday ? 'var(--accent-orange)' : 'var(--text-secondary)'}">${day}</div>
+                            <div class="chart-bar-container">
+                                <div class="chart-bar-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="chart-value">${minutes > 0 ? Math.round(minutes) + 'm' : '0m'}</div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+            }
+        }
+
+        // ========== MAIN APP ==========
+        class StudyTracker {
+            constructor() {
+                this.db = new StudyDatabase();
+                this.calendar = new StudyCalendar(this.db);
+                this.weeklyChart = new WeeklyChart(this.db);
+                
+                // Check if this is monitor view
+                const urlParams = new URLSearchParams(window.location.search);
+                this.isMonitorView = urlParams.has('monitor');
+                
+                this.monitor = new StudyMonitor(this.db, this.isMonitorView);
+                this.timerInterval = null;
+                this.startTime = null;
+                this.isRunning = false;
+                this.currentSession = null;
+                
+                this.init();
+            }
+            
+            init() {
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('app').style.display = 'block';
+                    this.setupEventListeners();
+                    this.loadData();
+                    this.calendar.render();
+                    this.weeklyChart.render();
+                    this.monitor.init();
+                    
+                    // Set global variable for monitor view
+                    window.isMonitorViewActive = this.isMonitorView;
+                    
+                    if (this.isMonitorView) {
+                        this.showMonitorView();
+                    }
+                    
+                    // Close birthday message button
+                    document.getElementById('closeBirthdayBtn').onclick = () => {
+                        document.getElementById('birthdayOverlay').style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    };
+                }, 800);
+            }
+            
+            showMonitorView() {
+                // Show monitor header
+                document.getElementById('monitorHeader').style.display = 'flex';
+                
+                // Update UI for monitor
+                document.getElementById('inviteMonitorBtn').style.display = 'none';
+                document.getElementById('monitorStatus').innerHTML = `
+                    <i class="fas fa-eye" style="color: var(--accent-blue);"></i>
+                    <div>
+                        <strong>You are monitoring Shariq</strong><br>
+                        <span class="small text-muted">Real-time tracking active</span>
+                    </div>
+                `;
+                document.getElementById('monitorStatus').classList.remove('inactive');
+                document.getElementById('monitorStatus').classList.add('active');
+                
+                // Change title
+                document.querySelector('.header h1').innerHTML = '<i class="fas fa-eye"></i> Monitor View';
+                document.querySelector('.header p').textContent = 'Tracking Shariq\'s Study Progress';
+                
+                // Disable editing controls for monitor
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = true;
+                document.getElementById('editBtn').disabled = true;
+                document.getElementById('subjectInput').disabled = true;
+                document.getElementById('sessionNotes').disabled = true;
+                document.getElementById('editGoalBtn').disabled = true;
+                document.getElementById('inviteMonitorBtn').style.display = 'none';
+                
+                // Monitor can still view reports
+                document.getElementById('notificationBtn').style.display = 'none';
+                document.getElementById('monitorNotificationBtn').style.display = 'flex';
+                
+                this.showToast('Monitor view active - Auto-updates every 30 seconds', 'success');
+            }
+            
+            setupEventListeners() {
+                // Timer
+                document.getElementById('startBtn').onclick = () => this.startTimer();
+                document.getElementById('stopBtn').onclick = () => this.stopTimer();
+                document.getElementById('editBtn').onclick = () => this.showEditModal();
+                
+                // Edit modal options
+                document.getElementById('editTimerBtn').onclick = () => {
+                    document.getElementById('editTimerBtn').classList.add('active');
+                    document.getElementById('addManualBtn').classList.remove('active');
+                    document.getElementById('fixTimerForm').style.display = 'block';
+                    document.getElementById('addManualForm').style.display = 'none';
+                };
+                
+                document.getElementById('addManualBtn').onclick = () => {
+                    document.getElementById('addManualBtn').classList.add('active');
+                    document.getElementById('editTimerBtn').classList.remove('active');
+                    document.getElementById('addManualForm').style.display = 'block';
+                    document.getElementById('fixTimerForm').style.display = 'none';
+                    document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
+                };
+                
+                // Edit session forms
+                document.getElementById('saveFixBtn').onclick = () => this.saveFixedTimer();
+                document.getElementById('saveManualBtn').onclick = () => this.saveManualSession();
+                
+                // Monitor
+                document.getElementById('inviteMonitorBtn').onclick = () => this.showMonitorModal();
+                document.getElementById('saveMonitorBtn').onclick = () => this.saveMonitor();
+                document.getElementById('copyLinkBtn').onclick = () => this.copyMonitorLink();
+                document.getElementById('sendEmailBtn').onclick = () => this.monitor.sendMonitorEmail();
+                
+                // Goal
+                document.getElementById('editGoalBtn').onclick = () => this.editGoal();
+                
+                // Calendar
+                document.getElementById('prevMonthBtn').onclick = () => {
+                    this.calendar.prevMonth();
+                    this.weeklyChart.render();
+                };
+                document.getElementById('nextMonthBtn').onclick = () => {
+                    this.calendar.nextMonth();
+                    this.weeklyChart.render();
+                };
+                
+                // Notifications
+                const notificationBtn = this.isMonitorView ? document.getElementById('monitorNotificationBtn') : document.getElementById('notificationBtn');
+                notificationBtn.onclick = () => this.showNotifications();
+                
+                document.getElementById('markAllReadBtn').onclick = () => {
+                    this.monitor.markAllAsRead();
+                    this.monitor.loadNotifications();
+                };
+                
+                document.getElementById('clearNotificationsBtn').onclick = () => {
+                    if (confirm('Clear all notifications?')) {
+                        this.monitor.clearNotifications();
+                        this.monitor.loadNotifications();
+                    }
+                };
+                
+                // Reports
+                document.getElementById('dailyReportBtn').onclick = () => this.monitor.showReport('daily');
+                document.getElementById('weeklyReportBtn').onclick = () => this.monitor.showReport('weekly');
+                document.getElementById('monthlyReportBtn').onclick = () => this.monitor.showReport('monthly');
+                document.getElementById('yearlyReportBtn').onclick = () => this.monitor.showReport('yearly');
+                document.getElementById('exportReportBtn').onclick = () => this.monitor.exportReport();
+                
+                // Modal close
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.onclick = () => {
+                        btn.closest('.modal').style.display = 'none';
+                    };
+                });
+                
+                // Close modals on outside click
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.onclick = (e) => {
+                        if (e.target === modal) modal.style.display = 'none';
+                    };
+                });
+            }
+            
+            startTimer() {
+                if (this.isRunning) return;
+                
+                const subject = document.getElementById('subjectInput').value.trim();
+                if (!subject) {
+                    this.showToast('Please enter a subject', 'error');
+                    return;
+                }
+                
+                this.isRunning = true;
+                this.startTime = new Date();
+                this.currentSession = {
+                    subject: subject,
+                    notes: document.getElementById('sessionNotes').value.trim()
+                };
+                
+                // Update UI
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                document.getElementById('startBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Studying...';
+                
+                // Start timer
+                this.timerInterval = setInterval(() => this.updateTimer(), 1000);
+                
+                this.showToast('Started studying ' + subject, 'success');
+            }
+            
+            stopTimer() {
+                if (!this.isRunning) return;
+                
+                clearInterval(this.timerInterval);
+                const endTime = new Date();
+                const duration = Math.round((endTime - this.startTime) / 1000 / 60); // minutes
+                
+                // Save session
+                const session = {
+                    date: this.startTime.toISOString(),
+                    duration: duration,
+                    subject: this.currentSession.subject,
+                    notes: this.currentSession.notes
+                };
+                
+                this.db.addSession(session);
+                
+                // Send notification to monitor
+                this.monitor.sendStudySessionNotification(session);
+                
+                // Reset UI
+                this.isRunning = false;
+                this.startTime = null;
+                this.currentSession = null;
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                document.getElementById('startBtn').innerHTML = '<i class="fas fa-play"></i> Start';
+                document.getElementById('timerDisplay').textContent = '00:00:00';
+                document.getElementById('sessionNotes').value = '';
+                
+                // Update views
+                this.loadData();
+                this.calendar.render();
+                this.weeklyChart.render();
+                
+                this.showToast(`Studied ${duration} minutes`, 'success');
+            }
+            
+            updateTimer() {
+                if (!this.startTime) return;
+                
+                const now = new Date();
+                const diff = Math.floor((now - this.startTime) / 1000);
+                
+                const hours = Math.floor(diff / 3600);
+                const minutes = Math.floor((diff % 3600) / 60);
+                const seconds = diff % 60;
+                
+                document.getElementById('timerDisplay').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            showEditModal() {
+                const modal = document.getElementById('editSessionModal');
+                document.getElementById('correctDuration').value = '';
+                document.getElementById('correctNotes').value = '';
+                document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('manualSubject').value = '';
+                document.getElementById('manualDuration').value = '';
+                document.getElementById('manualNotes').value = '';
+                
+                // Show fix timer form by default
+                document.getElementById('editTimerBtn').classList.add('active');
+                document.getElementById('addManualBtn').classList.remove('active');
+                document.getElementById('fixTimerForm').style.display = 'block';
+                document.getElementById('addManualForm').style.display = 'none';
+                
+                modal.style.display = 'flex';
+            }
+            
+            saveFixedTimer() {
+                const duration = parseInt(document.getElementById('correctDuration').value);
+                const notes = document.getElementById('correctNotes').value.trim();
+                
+                if (!duration || duration < 1 || duration > 600) {
+                    this.showToast('Please enter valid duration (1-600 minutes)', 'error');
+                    return;
+                }
+                
+                // If timer is running, stop it first
+                if (this.isRunning) {
+                    clearInterval(this.timerInterval);
+                    this.isRunning = false;
+                }
+                
+                // Save corrected session
+                const session = {
+                    date: new Date().toISOString(),
+                    duration: duration,
+                    subject: this.currentSession?.subject || 'Corrected Session',
+                    notes: notes || 'Timer fixed - actual time entered',
+                    corrected: true
+                };
+                
+                this.db.addSession(session);
+                document.getElementById('editSessionModal').style.display = 'none';
+                
+                // Send notification to monitor
+                this.monitor.sendStudySessionNotification(session);
+                
+                // Reset timer display
+                this.startTime = null;
+                this.currentSession = null;
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                document.getElementById('startBtn').innerHTML = '<i class="fas fa-play"></i> Start';
+                document.getElementById('timerDisplay').textContent = '00:00:00';
+                document.getElementById('sessionNotes').value = '';
+                
+                // Update views
+                this.loadData();
+                this.calendar.render();
+                this.weeklyChart.render();
+                
+                this.showToast(`Saved corrected time: ${duration} minutes`, 'success');
+            }
+            
+            saveManualSession() {
+                const date = document.getElementById('manualDate').value;
+                const subject = document.getElementById('manualSubject').value.trim();
+                const duration = parseInt(document.getElementById('manualDuration').value);
+                const notes = document.getElementById('manualNotes').value.trim();
+                
+                if (!subject || !duration || duration < 1 || duration > 600) {
+                    this.showToast('Please fill subject and valid duration', 'error');
+                    return;
+                }
+                
+                const session = {
+                    date: new Date(date).toISOString(),
+                    duration: duration,
+                    subject: subject,
+                    notes: notes,
+                    manual: true
+                };
+                
+                this.db.addSession(session);
+                document.getElementById('editSessionModal').style.display = 'none';
+                
+                // Send notification to monitor
+                this.monitor.sendStudySessionNotification(session);
+                
+                // Update views
+                this.loadData();
+                this.calendar.render();
+                this.weeklyChart.render();
+                
+                this.showToast(`Added ${duration} minute session`, 'success');
+            }
+            
+            showMonitorModal() {
+                const modal = document.getElementById('inviteMonitorModal');
+                const data = this.db.load();
+                
+                // Generate monitor link
+                let monitorLink = window.location.href.split('?')[0];
+                if (data.settings.monitor) {
+                    monitorLink += '?monitor=true&code=' + data.settings.monitor.code;
+                } else {
+                    const code = this.db.setMonitor('New Monitor');
+                    monitorLink += '?monitor=true&code=' + code;
+                }
+                
+                document.getElementById('monitorLink').textContent = monitorLink;
+                modal.style.display = 'flex';
+            }
+            
+            copyMonitorLink() {
+                const link = document.getElementById('monitorLink').textContent;
+                navigator.clipboard.writeText(link).then(() => {
+                    this.showToast('Monitor link copied!', 'success');
+                });
+            }
+            
+            saveMonitor() {
+                const name = document.getElementById('monitorName').value.trim() || 'Study Monitor';
+                const code = this.db.setMonitor(name);
+                
+                // Update link with new code
+                let monitorLink = window.location.href.split('?')[0] + '?monitor=true&code=' + code;
+                document.getElementById('monitorLink').textContent = monitorLink;
+                
+                document.getElementById('inviteMonitorModal').style.display = 'none';
+                this.loadData();
+                this.showToast(`Monitor "${name}" invited!`, 'success');
+            }
+            
+            editGoal() {
+                const data = this.db.load();
+                const newGoal = prompt('Daily study goal (minutes):', data.settings.dailyGoal);
+                
+                if (!newGoal || isNaN(newGoal)) return;
+                
+                const minutes = parseInt(newGoal);
+                if (minutes < 15 || minutes > 600) {
+                    this.showToast('Goal must be 15-600 minutes', 'error');
+                    return;
+                }
+                
+                this.db.updateGoal(minutes);
+                this.loadData();
+                this.showToast(`Goal updated to ${minutes} minutes`, 'success');
+            }
+            
+            loadData() {
+                const data = this.db.load();
+                const todaySessions = this.db.getTodaySessions();
+                
+                // Calculate stats
+                const totalMinutes = todaySessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+                const goal = data.settings.dailyGoal;
+                const progress = goal > 0 ? Math.min((totalMinutes / goal) * 100, 100) : 0;
+                
+                // Update stats
+                document.getElementById('studyTime').textContent = 
+                    totalMinutes >= 60 ? 
+                    `${Math.floor(totalMinutes/60)}h ${totalMinutes%60}m` : 
+                    `${totalMinutes}m`;
+                document.getElementById('sessionsCount').textContent = todaySessions.length;
+                document.getElementById('goalProgress').textContent = `${Math.round(progress)}%`;
+                document.getElementById('streak').textContent = data.stats.streak;
+                document.getElementById('goalMinutes').textContent = goal;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+                
+                // Update monitor status
+                const monitorStatus = document.getElementById('monitorStatus');
+                if (data.settings.monitor) {
+                    monitorStatus.className = 'monitor-status active';
+                    monitorStatus.innerHTML = `
+                        <i class="fas fa-user-check" style="color: var(--accent-green);"></i>
+                        <div>
+                            <strong>Monitor: ${data.settings.monitor.name}</strong><br>
+                            <span class="small text-muted">Connected</span>
+                        </div>
+                    `;
+                } else {
+                    monitorStatus.className = 'monitor-status inactive';
+                    monitorStatus.innerHTML = `
+                        <i class="fas fa-user-clock"></i>
+                        <div>
+                            <strong>No monitor connected</strong><br>
+                            <span class="small text-muted">Invite someone to monitor your progress</span>
+                        </div>
+                    `;
+                }
+                
+                // Update sessions table
+                const sessionsTable = document.getElementById('sessionsTable');
+                if (todaySessions.length === 0) {
+                    sessionsTable.innerHTML = `
+                        <tr><td colspan="4" class="text-center text-muted" style="padding: 40px;">No sessions today</td></tr>
+                    `;
+                } else {
+                    sessionsTable.innerHTML = '';
+                    todaySessions.forEach(session => {
+                        const row = document.createElement('tr');
+                        const date = new Date(session.date);
+                        const duration = Math.round(session.duration);
+                        const isManual = session.manual ? ' (manual)' : '';
+                        const isCorrected = session.corrected ? ' (corrected)' : '';
+                        
+                        row.innerHTML = `
+                            <td>${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}${isManual}${isCorrected}</td>
+                            <td>${session.subject}</td>
+                            <td><span class="strong">${duration}m</span></td>
+                            <td><span class="text-muted">${session.notes || '-'}</span></td>
+                        `;
+                        sessionsTable.appendChild(row);
+                    });
+                }
+            }
+            
+            showNotifications() {
+                this.monitor.loadNotifications();
+                document.getElementById('notificationModal').style.display = 'flex';
+            }
+            
+            showToast(message, type = 'info') {
+                this.monitor.showToast(message, type);
+            }
+        }
+
+        // Start app
+        let studyTracker;
+        window.addEventListener('DOMContentLoaded', () => {
+            studyTracker = new StudyTracker();
+        });
+    </script>
+</body>
+</html>
